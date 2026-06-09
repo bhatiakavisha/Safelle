@@ -49,14 +49,16 @@ export const SOSProvider = ({ children }) => {
 
       // Capacitor auto-call (APK only) — as additional layer
       if (window.Capacitor?.isNativePlatform()) {
-        const { PhoneCall } = await import(/* @vite-ignore */ '@capacitor-community/phone-call');
-        for (const contact of responseData.contactsNotified) {
-          try {
-            await PhoneCall.call({ number: contact.phone });
-            // Wait 30 seconds between calls to give them time to pick up
-            await new Promise(r => setTimeout(r, 30000));
-          } catch (e) {
-            console.log('Capacitor call failed:', e);
+        const PhoneCall = window.Capacitor.Plugins?.PhoneCall;
+        if (PhoneCall) {
+          for (const contact of responseData.contactsNotified) {
+            try {
+              await PhoneCall.call({ number: contact.phone });
+              // Wait 30 seconds between calls to give them time to pick up
+              await new Promise(r => setTimeout(r, 30000));
+            } catch (e) {
+              console.log('Capacitor call failed:', e);
+            }
           }
         }
       }
